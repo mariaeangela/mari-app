@@ -15,6 +15,7 @@ const LifePage = lazyDe(() => import('./Life.jsx'));
 const CulturalSection = lazyDe(() => import('./Life.jsx'), 'CulturalSection');
 const AssistirSection = lazyDe(() => import('./Life.jsx'), 'AssistirSection');
 const LeiturasSection = lazyDe(() => import('./Life.jsx'), 'LeiturasSection');
+const ReportagensSection = lazyDe(() => import('./Life.jsx'), 'ReportagensSection');
 const PlanoCheckSheet = lazyDe(() => import('./Life.jsx'), 'PlanoCheckSheet');
 const RetrospectivaPage = lazyDe(() => import('./Retrospectiva.jsx'));
 const VFPage = lazyDe(() => import('./VF.jsx'));
@@ -879,14 +880,14 @@ function PossoGastarViagem() {
   );
 }
 
-// Posso gastar na capa: 2 orçamentos independentes (Total e Mercado), ciclo 27→26.
+// Posso gastar na capa: só o de Mercado (o "Total" saiu da tela em nov/2026, a
+// pedido dela — os dados dele continuam guardados no ciclo), ciclo 27→26.
 function PossoGastarHoje() {
   const { cycleKey } = cicloDia27(hojeMid());
   const cor = '#b06d1e';
   return (
     <div style={{ marginBottom: 24, border: '1px solid ' + cor + '2e', background: cor + '0a', borderRadius: 16, padding: '12px 16px 8px' }}>
       <div style={{ fontSize: 11, color: cor, letterSpacing: '1px', textTransform: 'uppercase', fontWeight: 700 }}>Posso gastar</div>
-      <PossoBucket ck={cycleKey} bucket="total" label="Total" />
       <PossoBucket ck={cycleKey} bucket="mercado" label="Mercado" />
     </div>
   );
@@ -1058,12 +1059,13 @@ function Feed({ isWide }) {
   );
 }
 
-// Explorar: quatro seções, e só. Os cards de conteúdo (texto, cartas, imagem,
+// Explorar: cinco seções, e só (Reportagens veio da Life › Estudos em nov/2026). Os cards de conteúdo (texto, cartas, imagem,
 // cena, mito, mundo) saíram em ago/2026 — não era mais essa a intenção do app.
 const EXPLORE_SECOES = [
   { id: 'cultural', label: 'Calendário cultural',    cor: '#c2548f', Comp: () => CulturalSection },
   { id: 'assistir', label: 'Conteúdos para assistir', cor: '#4f7cca', Comp: () => AssistirSection },
   { id: 'leituras', label: 'Próximas leituras',       cor: '#7a5c9e', Comp: () => LeiturasSection },
+  { id: 'reportagens', label: 'Reportagens',          cor: '#b5523b', Comp: () => ReportagensSection },
   { id: 'esportes', label: 'Esportes',                cor: '#e2603a', Comp: () => EsportesSection },
 ];
 

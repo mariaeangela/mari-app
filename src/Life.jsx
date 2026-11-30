@@ -29,6 +29,7 @@ import { previsaoMenstruacao } from './saudeCalc.js';
 // cards. Os cards de dentro subiram pra aba: Acompanhamento de leituras, Idiomas
 // (o Inglês mora dentro), Reportagens, Temas (os tópicos que ela cria — Rússia,
 // Filosofia…) e Aprendizados. Legendas foi pra aba Planos.
+// nov/2026: Reportagens saiu daqui e foi pro Explorar, ao lado do Calendário cultural.
 const SECOES = [
   { id: 'planos',         label: 'Planos',         desc: 'projetos com info + checklist',    cor: '#6b7a99' },
   { id: 'compras',        label: 'Compras',        desc: 'o que você quer comprar',          cor: '#ff8a3d' },
@@ -36,14 +37,13 @@ const SECOES = [
   { id: 'legendas',       label: 'Legendas',       desc: 'frases salvas pra reusar',         cor: '#c2548f' },
   { id: 'acomp',          label: 'Acompanhamento de leituras', desc: 'o livro que você está lendo, de perto', cor: '#7e57c2' },
   { id: 'idiomas',        label: 'Idiomas',        desc: 'inglês',                           cor: '#3f7cac' },
-  { id: 'reportagens',    label: 'Reportagens',    desc: 'as matérias da piauí',             cor: '#b5523b' },
   { id: 'temas',          label: 'Temas',          desc: 'os assuntos que você estuda',      cor: '#5c6bc0' },
   { id: 'aprendizados',   label: 'Aprendizados',   desc: 'o que você aprendeu',              cor: '#c78a3a' },
 ];
 // Saúde e "Seus dados" não têm cards: a aba já abre o conteúdo (secoes: []).
 const ABAS_LIFE = [
   { id: 'planos', label: 'Planos', secoes: ['planos', 'compras', 'viagens', 'legendas'] },
-  { id: 'estudo', label: 'Estudos', secoes: ['acomp', 'idiomas', 'reportagens', 'temas', 'aprendizados'] },
+  { id: 'estudo', label: 'Estudos', secoes: ['acomp', 'idiomas', 'temas', 'aprendizados'] },
   { id: 'saude',  label: 'Saúde', secoes: [] },
   { id: 'dados',  label: 'Seus dados', secoes: [] },
 ];
@@ -1088,6 +1088,28 @@ function lidoEmLabel(arr) {
   return s;
 }
 
+// Planilha de TODAS as próximas leituras (nov/2026): ela vai levar a lista pra
+// outro app. CSV com ";" e BOM, que o Excel em português abre direto, com acento.
+function baixarPlanilhaLeituras(todas) {
+  const status = (l) => l.lido ? 'lido' : (l.tenho === false ? 'não tenho' : 'na estante');
+  const cols = [
+    ['Título', l => l.titulo], ['Autor', l => l.autor], ['Ano', l => l.ano], ['País', l => l.pais],
+    ['Idioma', l => l.idioma], ['Gênero', l => l.tipo || 'ficção'], ['Subgênero', l => l.genero],
+    ['Páginas', l => l.paginas], ['Temas', l => (l.temas || []).join(', ')], ['Situação', status],
+    ['Lido em', l => (l.lidoEm || []).map(a => a === 'antes' ? 'antes de 2013' : a).join(', ')], ['Nota', l => l.nota],
+  ];
+  const cel = (v) => { const t = v == null ? '' : String(v); return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const linhas = [cols.map(c => c[0]).join(';'), ...todas
+    .slice().sort((a, b) => (a.titulo || '').localeCompare(b.titulo || '', 'pt'))
+    .map(l => cols.map(c => cel(c[1](l))).join(';'))];
+  const blob = new Blob(['\uFEFF' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'proximas-leituras.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function LeiturasSection({ onBack, backLabel = 'Explorar' }) {
   const life = useLife();
   const [form, setForm] = useState(null);
@@ -1240,6 +1262,11 @@ export function LeiturasSection({ onBack, backLabel = 'Explorar' }) {
         </>; })()}
       </>}
 
+      {todas.length > 0 && (
+        <button onClick={() => baixarPlanilhaLeituras(todas)} style={{ display: 'block', margin: '26px auto 0', background: 'none', border: '1px solid #e2e2e2', borderRadius: 20, padding: '8px 16px', color: '#4a3470', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
+          ↓ baixar planilha ({todas.length} livros)
+        </button>
+      )}
       {form && <LeituraForm editing={form.editing} onClose={() => setForm(null)} />}
     </div>
   );
@@ -5777,14 +5804,6 @@ const TIPOS_REPORT = [
 const tipoReport = (id) => TIPOS_REPORT.find(t => t.id === id) || TIPOS_REPORT[0];
 const ORDEM_TIPO_REPORT = { reportagem: 0, esquina: 1, outro: 2 };
 const hojeISO = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-const resumoReportagens = (life) => {
-  const materias = life.reportagens?.materias || [];
-  if (!materias.length) return '';
-  const marcas = life.reportagensMarcas || {};
-  const lidas = materias.filter(m => marcas[m.id]?.lida).length;
-  return `${lidas} de ${materias.length} lidas`;
-};
-
 function SeloTipo({ tipo }) {
   const t = tipoReport(tipo);
   return <span style={{ fontSize: 10, fontWeight: 700, color: t.cor, background: t.cor + '18', borderRadius: 5, padding: '2px 6px', letterSpacing: 0.3 }}>{t.label}</span>;
@@ -5854,7 +5873,7 @@ function ReportagemSheet({ m, mes, onClose }) {
   );
 }
 
-function ReportagensSection({ onBack }) {
+export function ReportagensSection({ onBack, backLabel = 'Explorar' }) {
   const life = useLife();
   const edicoes = life.reportagens?.edicoes || [];
   const materias = life.reportagens?.materias || [];
@@ -5891,7 +5910,7 @@ function ReportagensSection({ onBack }) {
 
   return (
     <div style={{ padding: '24px 20px 90px', maxWidth: 620, margin: '0 auto' }}>
-      <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: 13, marginBottom: 16, padding: 0 }}>&larr; Life</button>
+      <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: 13, marginBottom: 16, padding: 0 }}>&larr; {backLabel}</button>
       <div style={{ width: 36, height: 4, background: COR_REPORT, borderRadius: 4, marginBottom: 12 }} />
       <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, color: '#111', margin: '0 0 4px' }}>Reportagens</h2>
       <p style={{ fontSize: 12.5, color: '#999', margin: '0 0 14px' }}>
@@ -6466,7 +6485,6 @@ export default function LifePage({ isWide, viagemInicial, onConsumeViagem, compr
   if (sec === 'legendas') return <LegendasSection onBack={() => setSec(null)} />;
   if (sec === 'acomp') return <AcompLeiturasSection onBack={() => setSec(null)} />;
   if (sec === 'idiomas') return <IdiomasPage onBack={() => setSec(null)} />;
-  if (sec === 'reportagens') return <ReportagensSection onBack={() => setSec(null)} />;
   if (sec === 'temas') return <TemasPage onBack={() => setSec(null)} />;
   if (sec === 'viagens') return <ViagensSection onBack={() => setSec(null)} viagemInicial={viagemId} onConsumeViagem={() => setViagemId(null)} />;
   if (sec) return <SubPlaceholder secao={SECOES.find(s => s.id === sec)} onBack={() => setSec(null)} />;
@@ -6478,7 +6496,6 @@ export default function LifePage({ isWide, viagemInicial, onConsumeViagem, compr
   const nAcomp = (life.acompLeituras || []).length;
   const subDe = {
     acomp: nAcomp ? `${nAcomp} ${nAcomp === 1 ? 'leitura' : 'leituras'}` : '',
-    reportagens: resumoReportagens(life),
     temas: nomesTemas,
   };
   return (

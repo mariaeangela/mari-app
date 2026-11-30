@@ -6,7 +6,7 @@
 //
 // A Mari pede "atualiza os esportes" quando quiser: revejo a agenda dos próximos dias,
 // as datas e a constante ESPORTES_ATUALIZADO.
-export const ESPORTES_ATUALIZADO = '17 nov 2026';
+export const ESPORTES_ATUALIZADO = '30 nov 2026';
 
 export const ESPORTES = [
   {
@@ -188,57 +188,53 @@ export const ESPORTES = [
 // AGENDA dia a dia — cada jogo/sessão com data, horário (Brasília), gênero e onde assistir.
 // Peça "atualiza os esportes" que eu revejo os próximos dias.
 export const ESPORTES_AGENDA = [
-  // Terça 17/nov
-  { data: '2026-11-17', hora: '', esporte: 'tenis', emoji: '🎾', genero: 'masc', titulo: 'ATP Finals — fase de grupos em Turim', sub: 'Só os 8 melhores do ano · Sinner, o atual campeão, não joga · grupos até sexta', assistir: 'ESPN e Disney+' },
+  // Terça 1º/dez
+  { data: '2026-12-01', hora: '', esporte: 'natacao', emoji: '🏊', genero: 'misto', titulo: 'Começa o Mundial de piscina curta (25 m)', sub: 'Em Pequim, até domingo · com o fuso, as finais caem de madrugada/manhã aqui', assistir: 'SporTV e Globoplay' },
 
-  // Quarta 18/nov
-  { data: '2026-11-18', hora: '20h30', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Brasileirão — Flamengo x Athletico-PR e Cruzeiro x Palmeiras', sub: 'Os dois de cima jogam no mesmo horário · Flamengo 76 pontos, Palmeiras 73', assistir: 'Premiere, Globo, SporTV, Record e Prime Video', destaque: true },
+  // Quarta 2/dez
+  { data: '2026-12-02', hora: '21h30', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Última rodada do Brasileirão — os 10 jogos ao mesmo tempo', sub: 'O Flamengo já é campeão · a briga é pra não cair: o Botafogo precisa vencer o Santos · Remo e Chapecoense já caíram', assistir: 'Premiere, Globo, SporTV, Record e Prime Video', destaque: true },
 
-  // Quinta 19/nov
-  { data: '2026-11-19', hora: '21h30', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Brasileirão — São Paulo x Fluminense', sub: 'Fecha a 35ª rodada', assistir: 'Premiere, Globo, SporTV, Record e Prime Video' },
-  { data: '2026-11-19', hora: '21h30', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP de Las Vegas — 1º treino livre', sub: 'Corrida noturna na Strip · aqui tudo cai de madrugada', assistir: 'SporTV, Globoplay e F1 TV' },
+  // Sexta 4/dez
+  { data: '2026-12-04', hora: '6h30', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP de Abu Dhabi — 1º treino livre', sub: 'A última etapa do ano · 2º treino às 10h', assistir: 'SporTV, Globoplay e F1 TV' },
+  { data: '2026-12-04', hora: '', esporte: 'basquete', emoji: '🏀', genero: 'masc', titulo: 'NBA Cup — começam as quartas de final', sub: 'Jogo único, na casa do mais bem colocado · segue no sábado', assistir: 'ESPN, Disney+ e Prime Video' },
 
-  // Sexta 20/nov
-  { data: '2026-11-20', hora: '21h30', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP de Las Vegas — 3º treino livre', sub: 'O 2º treino foi à 1h da madrugada · a classificação é à 1h de sábado', assistir: 'SporTV, Globoplay e F1 TV' },
+  // Sábado 5/dez
+  { data: '2026-12-05', hora: '11h', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP de Abu Dhabi — classificação', sub: 'Define o grid da última corrida · 3º treino às 7h30', assistir: 'SporTV, Globoplay e F1 TV' },
 
-  // Sábado 21/nov
-  { data: '2026-11-21', hora: '16h30', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Brasileirão — PALMEIRAS x FLAMENGO', sub: 'O jogo que pode decidir o título · no Nubank Parque · o Flamengo chega 3 pontos à frente', assistir: 'Premiere, Globo, SporTV, Record e Prime Video', destaque: true },
-  { data: '2026-11-21', hora: '', esporte: 'tenis', emoji: '🎾', genero: 'masc', titulo: 'ATP Finals — semifinais', sub: 'Quem chega à decisão de domingo', assistir: 'ESPN e Disney+' },
+  // Domingo 6/dez
+  { data: '2026-12-06', hora: '10h', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP de Abu Dhabi — A ÚLTIMA CORRIDA DO ANO', sub: '58 voltas em Yas Marina · Antonelli já é o campeão', assistir: 'Globo, SporTV, Globoplay e F1 TV', destaque: true },
+  { data: '2026-12-06', hora: '', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'FINAL DA COPA DO BRASIL — Palmeiras x Grêmio', sub: 'Pela 1ª vez em jogo único, no Mané Garrincha (Brasília) · o Palmeiras vem de ganhar a Libertadores · horário ainda a definir pela CBF', assistir: 'Globo, SporTV, Premiere e Prime Video (a confirmar)', destaque: true },
+  { data: '2026-12-06', hora: '', esporte: 'natacao', emoji: '🏊', genero: 'misto', titulo: 'Último dia do Mundial de piscina curta', sub: 'Pequim', assistir: 'SporTV e Globoplay' },
 
-  // Domingo 22/nov
-  { data: '2026-11-22', hora: '1h', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP de Las Vegas — A CORRIDA (madrugada)', sub: 'Da noite de sábado pra domingo · Antonelli já é campeão, então é pela vitória', assistir: 'Globo, SporTV, Globoplay e F1 TV', destaque: true },
-  { data: '2026-11-22', hora: '14h', esporte: 'tenis', emoji: '🎾', genero: 'masc', titulo: 'FINAL do ATP Finals', sub: 'O último título grande do ano no masculino', assistir: 'ESPN e Disney+', destaque: true },
+  // Terça 8/dez
+  { data: '2026-12-08', hora: '17h', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Champions League — 6ª rodada da fase de liga', sub: 'Penúltima rodada antes do mata-mata · segue na quarta', assistir: 'HBO Max e TNT Sports' },
+  { data: '2026-12-08', hora: '', esporte: 'surfe', emoji: '🏄', genero: 'misto', titulo: 'Abre a janela do Pipe Masters', sub: 'Pipeline, Havaí, até 20/dez · decide os campeões mundiais · rola nos dias de onda boa', assistir: 'SporTV, Globoplay e WSL' },
+  { data: '2026-12-08', hora: '', esporte: 'volei', emoji: '🏐', genero: 'fem', titulo: 'Começa o Mundial de Clubes feminino, em São Paulo', sub: 'Com Osasco e Sesi Bauru · final no domingo, 13', assistir: 'SporTV, GE TV e Globoplay' },
+  { data: '2026-12-08', hora: '', esporte: 'basquete', emoji: '🏀', genero: 'masc', titulo: 'NBA Cup — semifinais', sub: 'Terça e/ou quarta', assistir: 'ESPN, Disney+ e Prime Video' },
 
-  // Terça 24/nov
-  { data: '2026-11-24', hora: '17h', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Champions League — Arsenal x Dortmund e Man City x Napoli', sub: 'E Real Madrid x PSV · 5ª rodada da fase de liga', assistir: 'HBO Max e TNT Sports' },
-  { data: '2026-11-24', hora: '18h', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Brasileirão — Chapecoense x Palmeiras', sub: 'Abre a 37ª, a penúltima rodada', assistir: 'Premiere, Globo, SporTV, Record e Prime Video' },
-  { data: '2026-11-24', hora: '', esporte: 'tenis', emoji: '🎾', genero: 'masc', titulo: 'Começam as finais da Copa Davis', sub: 'Os 8 melhores países, em Bolonha · a Itália busca o 4º título seguido · final no domingo', assistir: 'ESPN e Disney+' },
+  // Quarta 9/dez
+  { data: '2026-12-09', hora: '', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Copa Intercontinental — Palmeiras x Toluca', sub: 'O "Dérbi das Américas", no Catar · quem ganha pega o Mamelodi Sundowns no sábado e, se passar, o PSG na final do dia 16', assistir: 'Globo, SporTV e CazéTV (a confirmar)', destaque: true },
+  { data: '2026-12-09', hora: '17h', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Champions League — fecha a 6ª rodada', sub: 'Confira os confrontos na véspera', assistir: 'HBO Max e TNT Sports' },
 
-  // Quarta 25/nov
-  { data: '2026-11-25', hora: '17h', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Champions League — PSG x Roma e Club Brugge x Liverpool', sub: 'E Lille x Bayern e Sporting x Manchester United', assistir: 'HBO Max e TNT Sports' },
+  // Sexta 11/dez
+  { data: '2026-12-11', hora: '', esporte: 'basquete', emoji: '🏀', genero: 'masc', titulo: 'FINAL da NBA Cup', sub: 'Pela 1ª vez fora de Las Vegas: no Hinkle Fieldhouse, em Indianápolis', assistir: 'ESPN, Disney+ e Prime Video', destaque: true },
 
-  // Sexta 27/nov
-  { data: '2026-11-27', hora: '', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP do Catar — começa o fim de semana', sub: 'Penúltima etapa · confira os horários na véspera', assistir: 'SporTV, Globoplay e F1 TV' },
+  // Sábado 12/dez
+  { data: '2026-12-12', hora: '', esporte: 'skate', emoji: '🛹', genero: 'misto', titulo: 'SUPER CROWN em São Paulo', sub: 'Rayssa busca o 5º título seguido · estreia a Copa das Nações, por equipes · segue no domingo', assistir: 'Rumble (grátis) e SporTV', destaque: true },
+  { data: '2026-12-12', hora: '', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Copa Intercontinental — Copa Challenger', sub: 'Se o Palmeiras passar pelo Toluca, pega o Mamelodi Sundowns', assistir: 'Globo, SporTV e CazéTV (a confirmar)' },
 
-  // Sábado 28/nov
-  { data: '2026-11-28', hora: '17h', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'FINAL DA LIBERTADORES — Palmeiras x Estudiantes', sub: 'Jogo único no Centenário, em Montevidéu · o Estudiantes eliminou o Flamengo, atual campeão', assistir: 'SBT, ESPN e Paramount+', destaque: true },
-
-  // Domingo 29/nov
-  { data: '2026-11-29', hora: '', esporte: 'formula1', emoji: '🏎️', genero: 'misto', titulo: 'GP do Catar — A CORRIDA', sub: 'Depois só falta Abu Dhabi (6/dez)', assistir: 'Globo, SporTV, Globoplay e F1 TV', destaque: true },
-  { data: '2026-11-29', hora: '16h', esporte: 'futebol', emoji: '⚽', genero: 'masc', titulo: 'Brasileirão — Coritiba x Flamengo', sub: 'Domingo de 37ª rodada, com dez jogos · tem Corinthians x Grêmio e Atlético-MG x Vasco', assistir: 'Premiere, Globo, SporTV, Record e Prime Video' },
-  { data: '2026-11-29', hora: '', esporte: 'tenis', emoji: '🎾', genero: 'masc', titulo: 'FINAL da Copa Davis', sub: 'Bolonha, Itália', assistir: 'ESPN e Disney+' },
+  // Domingo 13/dez
+  { data: '2026-12-13', hora: '', esporte: 'skate', emoji: '🛹', genero: 'misto', titulo: 'SUPER CROWN — final', sub: 'Ginásio do Ibirapuera', assistir: 'Rumble (grátis) e SporTV' },
+  { data: '2026-12-13', hora: '', esporte: 'volei', emoji: '🏐', genero: 'fem', titulo: 'FINAL do Mundial de Clubes feminino', sub: 'São Paulo', assistir: 'SporTV, GE TV e Globoplay' },
 ];
 
 // "Mais pra frente" — a próxima data marcante de CADA esporte fora dos próximos dias,
 // pra nenhum ficar de fora. Peça "atualiza os esportes".
 export const ESPORTES_PROXIMOS = [
-  { esporte: 'futebol', emoji: '⚽', genero: 'masc', evento: 'Última rodada do Brasileirão (os 10 jogos ao mesmo tempo) e FINAL da Copa do Brasil, Palmeiras x Grêmio, em jogo único', quando: 'Brasileirão 2/dez, 21h30 · Copa do Brasil 6/dez, no Mané Garrincha (Brasília)', assistir: 'Globo, SporTV, Premiere e Prime Video' },
-  { esporte: 'formula1', emoji: '🏎️', genero: 'misto', evento: 'GP de Abu Dhabi — a última corrida do ano', quando: '4 a 6/dez', assistir: 'Globo, SporTV, Globoplay e F1 TV' },
-  { esporte: 'natacao', emoji: '🏊', genero: 'misto', evento: 'Mundial de piscina curta (25 m)', quando: '1 a 6/dez · Pequim', assistir: 'SporTV e Globoplay' },
-  { esporte: 'basquete', emoji: '🏀', genero: 'masc', evento: 'NBA Cup — mata-mata; a final sai de Las Vegas pela 1ª vez', quando: 'Quartas 4 e 5/dez · final 11/dez, em Indianápolis', assistir: 'ESPN, Disney+ e Prime Video' },
-  { esporte: 'surfe', emoji: '🏄', genero: 'misto', evento: 'Pipe Masters — decide os campeões mundiais · Molly Picklum lidera o feminino, Yago Dora o masculino', quando: '8 a 20/dez · Pipeline, Havaí', assistir: 'SporTV, Globoplay e WSL' },
-  { esporte: 'volei', emoji: '🏐', genero: 'fem', evento: 'Mundial de Clubes feminino em São Paulo, com Osasco e Sesi Bauru · a Superliga segue nos fins de semana', quando: '8 a 13/dez', assistir: 'SporTV, GE TV e Globoplay' },
-  { esporte: 'skate', emoji: '🛹', genero: 'misto', evento: 'SUPER CROWN em São Paulo — Rayssa busca o 5º título seguido · estreia a Copa das Nações, por equipes', quando: '12 e 13/dez · Ginásio do Ibirapuera', assistir: 'Rumble (grátis) e SporTV' },
+  { esporte: 'futebol', emoji: '⚽', genero: 'masc', evento: 'FINAL da Copa Intercontinental — contra o PSG (se o Palmeiras chegar)', quando: '16/dez, 13h · Al Rayyan, Catar', assistir: 'Globo, SporTV e CazéTV (a confirmar)' },
+  { esporte: 'surfe', emoji: '🏄', genero: 'misto', evento: 'Pipe Masters — decide os campeões mundiais · Molly Picklum lidera o feminino, Yago Dora o masculino', quando: 'até 20/dez · Pipeline, Havaí', assistir: 'SporTV, Globoplay e WSL' },
   { esporte: 'atletismo', emoji: '🏃', genero: 'misto', evento: 'Corrida de São Silvestre, os 15 km pelas ruas de São Paulo', quando: '31/dez', assistir: 'Globo' },
+  { esporte: 'tenis', emoji: '🎾', genero: 'misto', evento: 'Australian Open, o 1º Grand Slam de 2027', quando: 'janeiro de 2027 · Melbourne', assistir: 'ESPN e Disney+' },
+  { esporte: 'formula1', emoji: '🏎️', genero: 'misto', evento: 'Temporada 2027 — começa na Austrália', quando: 'março de 2027', assistir: 'Globo, SporTV, Globoplay e F1 TV' },
   { esporte: 'ginastica', emoji: '🤸', genero: 'misto', evento: 'Temporada encerrada — no Mundial de outubro, Rebeca foi ouro no salto', quando: 'Volta em 2027', assistir: 'SporTV e Globoplay' },
 ];

@@ -1058,8 +1058,6 @@ export default function Calendario({ isWide }) {
   const mesKey = `${refDate.getFullYear()}-${pad2(refDate.getMonth() + 1)}`;
   const comprasDoMes = (life.compras.itens || []).filter(i => i.dataLimite && i.dataLimite.slice(0, 7) === mesKey)
     .sort((a, b) => a.dataLimite.localeCompare(b.dataLimite));
-  const culturalDoMes = (life.cultural?.itens || []).filter(i => i.dataMax && i.dataMax.slice(0, 7) === mesKey)
-    .sort((a, b) => a.dataMax.localeCompare(b.dataMax));
   // Planos do mês: prazo do próprio plano e/ou itens do checklist com prazo no mês (pendentes),
   // agrupados sob o plano a que pertencem.
   const itensPrazoMes = (life.planos?.itens || []).filter(i => i.prazo && !i.feito && i.prazo.slice(0, 7) === mesKey);
@@ -1191,18 +1189,6 @@ export default function Calendario({ isWide }) {
               </div>
             );
           })}
-        </div>
-      )}
-      {view === 'mes' && culturalDoMes.length > 0 && (
-        <div style={{ marginTop: 22, borderTop: '1px solid #eee', paddingTop: 16 }}>
-          <div style={{ fontSize: 11, color: '#c2548f', letterSpacing: '0.5px', textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>Cultural do mês</div>
-          {culturalDoMes.map(it => (
-            <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: '1px solid #eee', borderRadius: 10, padding: '10px 12px', marginBottom: 6 }}>
-              <span style={{ fontSize: 12, color: '#c2548f', fontWeight: 700, minWidth: 40 }}>{dm(it.dataMax)}</span>
-              <span style={{ flex: 1, fontSize: 14, color: '#222' }}>{it.nome}</span>
-              {(it.cidade || it.local) && <span style={{ fontSize: 11.5, color: '#999' }}>{[it.cidade, it.local].filter(Boolean).join(' · ')}</span>}
-            </div>
-          ))}
         </div>
       )}
       {view === 'mes' && planosDoMes.length > 0 && (

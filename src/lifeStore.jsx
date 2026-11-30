@@ -475,9 +475,25 @@ export function ensureGastosOut26(d) {   // exportada só pro teste; sai junto c
     gastosItens: [...(d.gastosItens || []).filter(x => x.mes !== mes), ...novosItens],
   };
 }
+// BILHETE DE USO ÚNICO — 30/nov/2026, a pedido dela: "limpe o passado do
+// calendário cultural". Sai tudo que já terminou (data de fim antes de hoje),
+// MENOS o que tem ☑ "fui" — isso é registro de ida, não cartaz velho. O que sai
+// fica guardado em `culturalPassadoApagado`, pra voltar se der arrependimento.
+const CORTE_CULTURAL_NOV26 = '2026-11-30';
+export function ensureLimparCulturalNov26(d) {   // exportada só pro teste; sai junto com a função
+  if (d.culturalLimpoNov26) return d;
+  const itens = d.cultural?.itens || [];
+  const sai = (i) => i.dataMax && i.dataMax < CORTE_CULTURAL_NOV26 && !i.fui;
+  return {
+    ...d, culturalLimpoNov26: true,
+    culturalPassadoApagado: itens.filter(sai),
+    cultural: { ...(d.cultural || {}), itens: itens.filter(i => !sai(i)) },
+  };
+}
 function runLifeSeeds(d) {
   const seeds = [rolarComprasVencidas, rolarPlanosVencidos, ensureCarteiraMesAtual,
-    ensureGastosOut26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */];
+    ensureGastosOut26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */,
+    ensureLimparCulturalNov26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */];
   return seeds.reduce((acc, fn) => fn(acc), d);
 }
 const LifeContext = createContext(null);
