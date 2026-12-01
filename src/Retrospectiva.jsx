@@ -47,7 +47,6 @@ const CARDS = [
   { id: 'dias', label: 'Dias importantes', desc: 'seus marcos de vida', cor: '#7a6ff0', pronto: true },
   { id: 'coisasCaras', label: 'Coisas caras', desc: 'quando comprei e quanto duram', cor: '#ff8a3d', pronto: true },
   { id: 'viagens', label: 'Viagens', desc: 'pra onde você foi', cor: '#19b3a6', pronto: true },
-  { id: 'musica', label: 'Música', desc: 'minutos, artistas e o gráfico do ano', cor: '#1db954', pronto: true },
   { id: 'albuns', label: 'Álbuns marcantes', desc: 'os discos que ficaram', cor: '#1db954', pronto: true },
   { id: 'leituras', label: 'Leituras', desc: 'os livros do seu ano', cor: '#7a5c9e', pronto: true },
   { id: 'habitos', label: 'Acompanhamento', desc: 'sono, trabalho e hábitos do dia', cor: '#3fb6a8', pronto: true },
@@ -63,7 +62,6 @@ export default function RetrospectivaPage({ isWide, secInicial, onConsumeSec }) 
   useEffect(() => { window.scrollTo(0, 0); }, [sec]);
   const baseSec = (sec || '').split(':')[0];          // 'viagens:x' → 'viagens'
   if (baseSec === 'coisasCaras') return <CoisasCarasView onBack={() => setSec(null)} isWide={isWide} />;
-  if (baseSec === 'musica') return <MusicaRetro onBack={() => setSec(null)} isWide={isWide} />;
   if (baseSec === 'albuns') return <AlbunsView onBack={() => setSec(null)} isWide={isWide} />;
   if (baseSec === 'leituras') return <LeiturasRetro onBack={() => setSec(null)} isWide={isWide} />;
   if (baseSec === 'corridas') return <CorridasRetro onBack={() => setSec(null)} isWide={isWide} />;
@@ -403,129 +401,8 @@ function CoisaCaraForm({ editing, onClose }) {
   );
 }
 
-// ---- Cards: Música (Spotify por mês) e Álbuns marcantes ----
+// ---- Card: Álbuns marcantes (o card Música saiu em dez/2026; os dados dele ficam no documento) ----
 const COR_MUSICA = '#1db954';
-
-// Visão em gráfico: barras de minutos por mês + ranking de artistas/músicas do ano.
-function MusicaGrafico({ meses, fmtMin, horas }) {
-  const [sel, setSel] = useState(null);
-  const cron = meses.slice().sort((a, b) => (a.mes || '').localeCompare(b.mes || ''));
-  const maxMin = Math.max(1, ...cron.map(m => Number(m.minutos) || 0));
-  const rank = (campo) => {
-    const map = {};
-    cron.forEach(m => { const v = (m[campo] || '').trim(); if (v) map[v] = (map[v] || 0) + 1; });
-    return Object.entries(map).map(([nome, n]) => ({ nome, n })).sort((a, b) => b.n - a.n);
-  };
-  const artistas = rank('artista'), musicas = rank('musica');
-  const maxN = Math.max(1, ...artistas.map(a => a.n), ...musicas.map(a => a.n));
-  const ranking = (titulo, lista) => lista.length > 0 && (
-    <div style={{ marginTop: 18 }}>
-      <div style={{ fontSize: 11, color: COR_MUSICA, letterSpacing: '0.3px', textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{titulo}</div>
-      {lista.map(item => (
-        <div key={item.nome} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13, color: '#333', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.nome}</div>
-            <div style={{ height: 6, background: COR_MUSICA + '22', borderRadius: 4, marginTop: 3 }}>
-              <div style={{ width: (item.n / maxN * 100) + '%', height: '100%', background: COR_MUSICA, borderRadius: 4 }} />
-            </div>
-          </div>
-          <span style={{ fontSize: 11.5, color: '#999', flexShrink: 0 }}>{item.n} {item.n > 1 ? 'meses' : 'mês'}</span>
-        </div>
-      ))}
-    </div>
-  );
-  return (
-    <div>
-      <div style={{ fontSize: 11, color: COR_MUSICA, letterSpacing: '0.3px', textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>minutos por mês</div>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 5, height: 150 }}>
-        {cron.map((m, i) => {
-          const min = Number(m.minutos) || 0;
-          const h = Math.max(2, Math.round((min / maxMin) * 116));
-          const on = sel === i;
-          return (
-            <div key={m.id} onClick={() => setSel(on ? null : i)} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', minWidth: 0 }}>
-              <div style={{ fontSize: 9, color: '#777', height: 12, fontWeight: 700 }}>{on ? fmtMin(min) : ''}</div>
-              <div style={{ width: '100%', maxWidth: 30, height: h, background: COR_MUSICA, borderRadius: '4px 4px 0 0', opacity: sel == null || on ? 1 : 0.4 }} />
-              <div style={{ fontSize: 9, color: '#aaa', marginTop: 4 }}>{MESES[+(m.mes || '').slice(5, 7) - 1]?.slice(0, 3)}</div>
-            </div>
-          );
-        })}
-      </div>
-      {sel != null && (
-        <div style={{ fontSize: 12, color: '#777', marginTop: 8, textAlign: 'center' }}>
-          {fmtMesAno(cron[sel].mes).replace(/^./, c => c.toUpperCase())}: {fmtMin(cron[sel].minutos)} min · ~{horas(cron[sel].minutos)}h
-        </div>
-      )}
-      {ranking('artistas do ano', artistas)}
-      {ranking('músicas do ano', musicas)}
-    </div>
-  );
-}
-
-// Música do Spotify, mês a mês. Voltou em 11/ago/2026, no mesmo dia em que tinha
-// saído: o que ela quer aqui é o GRÁFICO (minutos por mês + ranking do ano).
-// Álbuns marcantes tem card próprio no hub agora — não há mais o atalho daqui
-// pra lá, pra não existirem duas portas pra mesma tela.
-function MusicaRetro({ onBack, isWide }) {
-  const life = useLife();
-  const [form, setForm] = useState(null);
-  const [vis, setVis] = useState('grafico');
-  const todasMeses = life.musica || [];
-  const { anos, anoSel, setAnoSel } = useAnoSel(todasMeses.map(m => m.mes));
-  const meses = todasMeses.filter(m => (m.mes || '').slice(0, 4) === anoSel).sort((a, b) => (b.mes || '').localeCompare(a.mes || ''));
-  const totalMin = meses.reduce((a, m) => a + (Number(m.minutos) || 0), 0);
-  const fmtMin = (n) => Number(n || 0).toLocaleString('pt-BR');
-  const horas = (n) => Math.round((Number(n) || 0) / 60);
-  return (
-    <div style={{ padding: '24px 20px 90px', maxWidth: isWide ? 620 : 'none', margin: '0 auto' }}>
-      <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: 13, marginBottom: 18, padding: 0 }}>&larr; Retrospectiva</button>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ width: 36, height: 4, background: COR_MUSICA, borderRadius: 4, marginBottom: 12 }} />
-          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, color: '#111', margin: '0 0 4px' }}>Música</h2>
-          <p style={{ fontSize: 12.5, color: '#999', margin: '0 0 18px' }}>minutos, artistas e músicas do seu ano</p>
-        </div>
-        <button onClick={() => setForm({})} title="adicionar mês" style={{ width: 42, height: 42, borderRadius: 12, border: 'none', background: '#111', color: '#fff', fontSize: 24, cursor: 'pointer', lineHeight: 1, flexShrink: 0 }}>+</button>
-      </div>
-
-      {todasMeses.length === 0 ? (
-        <p style={{ fontSize: 13, color: '#bbb', fontStyle: 'italic', padding: '20px 0', lineHeight: 1.6 }}>Nada por aqui ainda. Toque no + e cadastre o print do Spotify do mês (minutos, top artista e top música).</p>
-      ) : <>
-        <AnoChips anos={anos} anoSel={anoSel} setAnoSel={setAnoSel} cor={COR_MUSICA} />
-        <div style={{ marginBottom: 16 }}>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 30, fontWeight: 700, color: '#111' }}>{fmtMin(totalMin)}</span>
-          <span style={{ fontSize: 13, color: '#999' }}> minutos em {anoSel} · ~{horas(totalMin)}h</span>
-        </div>
-        {meses.length === 0 && <p style={{ fontSize: 13, color: '#bbb', fontStyle: 'italic', padding: '10px 0' }}>Nada registrado em {anoSel}.</p>}
-        {meses.length > 0 && (
-          <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
-            {[['lista', 'Lista'], ['grafico', 'Gráfico']].map(([v, label]) => (
-              <button key={v} onClick={() => setVis(v)} style={{
-                padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                border: '1px solid ' + (vis === v ? COR_MUSICA : '#e2e2e2'),
-                background: vis === v ? COR_MUSICA + '1c' : '#fff', color: vis === v ? '#0a7d36' : '#888',
-              }}>{label}</button>
-            ))}
-          </div>
-        )}
-        {meses.length > 0 && vis === 'grafico' && <MusicaGrafico meses={meses} fmtMin={fmtMin} horas={horas} />}
-        {vis === 'lista' && meses.map(m => (
-          <div key={m.id} onClick={() => setForm({ editing: m })} style={{ background: '#fff', border: '1px solid #eee', borderRadius: 12, padding: '14px 16px', marginBottom: 10, cursor: 'pointer' }}>
-            <div style={{ fontSize: 11, color: COR_MUSICA, letterSpacing: '0.3px', textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{fmtMesAno(m.mes)}</div>
-            <div style={{ marginBottom: 6 }}>
-              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: '#111' }}>{fmtMin(m.minutos)}</span>
-              <span style={{ fontSize: 12.5, color: '#999' }}> min · ~{horas(m.minutos)}h</span>
-            </div>
-            <div style={{ fontSize: 13.5, color: '#333' }}>🎤 {m.artista || '—'}</div>
-            <div style={{ fontSize: 13.5, color: '#333', marginTop: 2 }}>🎵 {m.musica || '—'}</div>
-          </div>
-        ))}
-      </>}
-
-      {form && <MusicaForm editing={form.editing} onClose={() => setForm(null)} />}
-    </div>
-  );
-}
 
 // ---- Card: Leituras (livros por ano · páginas · países/idiomas · gênero/tema) ----
 const COR_LIVROS = '#7a5c9e';
@@ -706,46 +583,6 @@ function LeiturasRetro({ onBack, isWide }) {
   );
 }
 
-function MusicaForm({ editing, onClose }) {
-  const life = useLife();
-  const [mes, setMes] = useState(editing?.mes || '');
-  const [minutos, setMinutos] = useState(editing?.minutos != null ? String(editing.minutos) : '');
-  const [artista, setArtista] = useState(editing?.artista || '');
-  const [musica, setMusica] = useState(editing?.musica || '');
-  const podeSalvar = !!mes;
-  const salvar = () => {
-    if (!podeSalvar) return;
-    life.saveMusica({ id: editing?.id, mes, minutos: minutos ? Number(minutos.replace(/\D/g, '')) : undefined, artista: artista.trim() || undefined, musica: musica.trim() || undefined });
-    onClose();
-  };
-  return (
-    <div onClick={onClose} style={overlay}>
-      <div onClick={e => e.stopPropagation()} style={sheet}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 19, color: '#111', margin: 0 }}>{editing ? 'Editar' : 'Novo'} mês</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 24, color: '#aaa', cursor: 'pointer' }}>×</button>
-        </div>
-        <label style={labelStyle}>Mês</label>
-        <input type="month" value={mes} onChange={e => setMes(e.target.value)} style={inputStyle} />
-        <label style={labelStyle}>Minutos ouvidos</label>
-        <input type="text" inputMode="numeric" value={minutos} onChange={e => setMinutos(e.target.value)} placeholder="ex.: 1958" style={inputStyle} />
-        <label style={labelStyle}>Top artista</label>
-        <input value={artista} onChange={e => setArtista(e.target.value)} placeholder="ex.: Taylor Swift" style={inputStyle} />
-        <label style={labelStyle}>Top música</label>
-        <input value={musica} onChange={e => setMusica(e.target.value)} placeholder="ex.: Reliquia" style={inputStyle} />
-        <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
-          {editing && <button onClick={() => { life.deleteMusica(editing.id); onClose(); }} style={{ padding: '12px 16px', borderRadius: 11, border: '1px solid #f0c0c0', background: '#fff', color: '#d05050', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>Apagar</button>}
-          <button onClick={salvar} disabled={!podeSalvar} style={{ flex: 1, padding: '12px 0', borderRadius: 11, border: 'none', background: podeSalvar ? '#111' : '#ccc', color: '#fff', fontSize: 14, fontWeight: 700, cursor: podeSalvar ? 'pointer' : 'default' }}>{editing ? 'Salvar' : 'Adicionar'}</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Álbuns marcantes: coleção de discos, por ano ou artista. Virou card próprio da
-// Retrospectiva em ago/2026, quando a Música (minutos/artistas do Spotify) saiu —
-// os números do mês eram trabalho de digitação; os discos que marcaram, não.
-// Os meses já cadastrados continuam guardados no documento, só não têm mais tela.
 function AlbunsView({ onBack, isWide }) {
   const life = useLife();
   const albuns = life.albuns || [];
