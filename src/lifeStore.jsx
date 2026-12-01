@@ -35,7 +35,7 @@ const DEFAULT_PESOS = [
   P('p22', '2026-06-09', 86.80, 'Smart Fit Teodoro', 'pos', 'manha'),
   P('p23', '2026-06-11', 85.50, 'Smart Fit Teodoro', 'pos', 'manha'),
 ];
-const DEFAULT = { compras: { listas: [], itens: [] }, cultural: { itens: [] }, recorrentes: [], financas: { snapshots: [], usdRate: null }, saude: { pesos: DEFAULT_PESOS, remedios: [], vacinas: [], menstruacao: [] }, musica: [], assistir: [], marcos: [], coisasCaras: [], viagens: [], viagensFuturas: [], leituras: [], gastosItens: [], acompLeituras: [], legendas: [{ id: 'leg-gerais', nome: 'Gerais', itens: [] }], viagensQuero: [], planosViagem: [], ingles: [], amorosa: [], vr: { ciclos: {} }, possoGastar: { ciclos: {} }, trechos: [], albuns: [], gastoSubcats: {} };
+const DEFAULT = { compras: { listas: [], itens: [] }, cultural: { itens: [] }, recorrentes: [], financas: { snapshots: [], usdRate: null }, saude: { pesos: DEFAULT_PESOS, remedios: [], vacinas: [], menstruacao: [] }, assistir: [], marcos: [], coisasCaras: [], viagens: [], viagensFuturas: [], leituras: [], gastosItens: [], acompLeituras: [], legendas: [{ id: 'leg-gerais', nome: 'Gerais', itens: [] }], viagensQuero: [], planosViagem: [], ingles: [], amorosa: [], vr: { ciclos: {} }, possoGastar: { ciclos: {} }, trechos: [], albuns: [], gastoSubcats: {} };
 
 // Moedas (item da compra guarda a `moeda`; padrão BRL).
 export const MOEDAS = [
@@ -477,8 +477,8 @@ export function ensureGastosOut26(d) {   // exportada só pro teste; sai junto c
 }
 // BILHETE DE USO ÚNICO — 30/nov/2026, a pedido dela: "limpe o passado do
 // calendário cultural". Sai tudo que já terminou (data de fim antes de hoje),
-// MENOS o que tem ☑ "fui" — isso é registro de ida, não cartaz velho. O que sai
-// fica guardado em `culturalPassadoApagado`, pra voltar se der arrependimento.
+// MENOS o que tem ☑ "fui" — isso é registro de ida, não cartaz velho. (Guardava
+// uma cópia do que saía; em 01/dez ela mandou apagar de vez, então não guarda mais.)
 const CORTE_CULTURAL_NOV26 = '2026-11-30';
 export function ensureLimparCulturalNov26(d) {   // exportada só pro teste; sai junto com a função
   if (d.culturalLimpoNov26) return d;
@@ -486,14 +486,22 @@ export function ensureLimparCulturalNov26(d) {   // exportada só pro teste; sai
   const sai = (i) => i.dataMax && i.dataMax < CORTE_CULTURAL_NOV26 && !i.fui;
   return {
     ...d, culturalLimpoNov26: true,
-    culturalPassadoApagado: itens.filter(sai),
     cultural: { ...(d.cultural || {}), itens: itens.filter(i => !sai(i)) },
   };
+}
+// BILHETE DE USO ÚNICO — 01/dez/2026, a pedido dela: apagar DE VEZ a Música
+// (minutos/artista/música por mês, sem tela desde 30/nov) e a cópia do cartaz
+// velho do calendário cultural. Esvazia em vez de tirar a chave: lista vazia
+// sobe pra nuvem por qualquer caminho de envio (inclusive o patch de conflito).
+export function ensureApagarMusicaECartaz(d) {   // exportada só pro teste; sai junto com a função
+  if (d.apagadoMusicaECartaz) return d;
+  return { ...d, apagadoMusicaECartaz: true, musica: [], culturalPassadoApagado: [] };
 }
 function runLifeSeeds(d) {
   const seeds = [rolarComprasVencidas, rolarPlanosVencidos, ensureCarteiraMesAtual,
     ensureGastosOut26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */,
-    ensureLimparCulturalNov26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */];
+    ensureLimparCulturalNov26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */,
+    ensureApagarMusicaECartaz /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */];
   return seeds.reduce((acc, fn) => fn(acc), d);
 }
 const LifeContext = createContext(null);
@@ -1050,11 +1058,6 @@ export function LifeProvider({ children }) {
   const deleteSaudeItem = (tipo, id) => persist({ ...data, saude: { ...DEFAULT.saude, ...saude, [tipo]: (saude[tipo] || []).filter(x => x.id !== id) } });
 
   // ---- Música (Retrospectiva): 1 registro por mês ----
-  const musica = data.musica || [];
-  const saveMusica = (m) => persist({ ...data, musica: m.id && musica.some(x => x.id === m.id)
-    ? musica.map(x => x.id === m.id ? m : x)
-    : [...musica, { ...m, id: uid('mu') }] });
-  const deleteMusica = (id) => persist({ ...data, musica: musica.filter(x => x.id !== id) });
 
   // ---- Conteúdos para assistir/ler depois (aba Explorar) ----
   const assistir = data.assistir || [];
@@ -1266,7 +1269,6 @@ export function LifeProvider({ children }) {
     saude, saveSaudeItem, deleteSaudeItem,
     aprendizados, addAprendTopico, deleteAprendTopico, moveAprendTopico, saveAprendNota, deleteAprendNota, addTerapiaInsight, setTerapiaTemas,
     estudoTemas, addEstudoTopico, deleteEstudoTopico, moveEstudoTopico, renameEstudoTopico, saveEstudoNota, deleteEstudoNota, moveEstudoNota,
-    musica, saveMusica, deleteMusica,
     assistir, saveAssistir, deleteAssistir, toggleAssistir,
     marcos, saveMarco, deleteMarco,
     coisasCaras, saveCoisaCara, deleteCoisaCara,
