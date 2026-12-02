@@ -24,3 +24,22 @@ export function previsaoMenstruacao(registros, hoje) {
   const duracao = duracoes.length ? Math.round(duracoes.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, duracoes.length)) : null;
   return { proxima, ciclo, amostra: validos.length, faltam: entre(hoje, proxima), duracao };
 }
+
+// Lembrete da Tela Hoje (dez/2026, pedido dela): perto da data prevista, lembra
+// de marcar o PRIMEIRO dia; depois de marcado, lembra de marcar o ÚLTIMO.
+// - 'fim': o registro mais recente não tem fim e começou há no máximo 12 dias.
+// - 'inicio': há previsão, faltam 3 dias ou menos, e não está mais de 15 dias
+//   atrasada (aí é melhor não insistir todo dia).
+// Fora disso, null — o bloco nem aparece.
+export function lembreteMenstruacao(registros, hoje) {
+  const regs = (registros || []).filter(r => r && r.data).sort((a, b) => a.data.localeCompare(b.data));
+  const ultimo = regs[regs.length - 1];
+  if (ultimo && !ultimo.fim && ultimo.data <= hoje) {
+    const dias = entre(ultimo.data, hoje);
+    if (dias <= 12) return { tipo: 'fim', id: ultimo.id, inicio: ultimo.data, dia: dias + 1 };
+  }
+  const p = previsaoMenstruacao(regs, hoje);
+  if (!p || !ultimo || ultimo.data > hoje) return null;
+  if (p.faltam <= 3 && p.faltam >= -15) return { tipo: 'inicio', proxima: p.proxima, faltam: p.faltam };
+  return null;
+}

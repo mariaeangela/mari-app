@@ -1057,7 +1057,6 @@ export function LifeProvider({ children }) {
   };
   const deleteSaudeItem = (tipo, id) => persist({ ...data, saude: { ...DEFAULT.saude, ...saude, [tipo]: (saude[tipo] || []).filter(x => x.id !== id) } });
 
-  // ---- Música (Retrospectiva): 1 registro por mês ----
 
   // ---- Conteúdos para assistir/ler depois (aba Explorar) ----
   const assistir = data.assistir || [];

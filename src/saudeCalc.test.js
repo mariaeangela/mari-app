@@ -39,3 +39,27 @@ describe('previsaoMenstruacao', () => {
     expect(p.duracao).toBe(5);
   });
 });
+
+import { lembreteMenstruacao } from './saudeCalc.js';
+describe('lembreteMenstruacao', () => {
+  const r = (data, fim) => ({ id: data, data, fim });
+  const ciclos = [r('2026-08-01', '2026-08-05'), r('2026-08-29', '2026-09-02'), r('2026-09-26', '2026-09-30')]; // ciclo de 28 → próxima 24/10
+  it('longe da data: nada', () => {
+    expect(lembreteMenstruacao(ciclos, '2026-10-10')).toBeNull();
+  });
+  it('3 dias antes até 15 de atraso: lembra do primeiro dia', () => {
+    expect(lembreteMenstruacao(ciclos, '2026-10-21')).toMatchObject({ tipo: 'inicio', proxima: '2026-10-24', faltam: 3 });
+    expect(lembreteMenstruacao(ciclos, '2026-11-08')).toMatchObject({ tipo: 'inicio', faltam: -15 });
+    expect(lembreteMenstruacao(ciclos, '2026-11-09')).toBeNull();
+  });
+  it('marcou o primeiro sem o último: lembra do último', () => {
+    const regs = [...ciclos, r('2026-10-23')];
+    expect(lembreteMenstruacao(regs, '2026-10-25')).toEqual({ tipo: 'fim', id: '2026-10-23', inicio: '2026-10-23', dia: 3 });
+  });
+  it('marcou o último: some', () => {
+    expect(lembreteMenstruacao([...ciclos, r('2026-10-23', '2026-10-27')], '2026-10-28')).toBeNull();
+  });
+  it('sem previsão (um registro só) e sem aberto: nada', () => {
+    expect(lembreteMenstruacao([r('2026-10-01', '2026-10-05')], '2026-10-29')).toBeNull();
+  });
+});

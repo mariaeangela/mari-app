@@ -26,6 +26,7 @@ import { NavContext, useNav } from './nav.jsx';
 import { getLastSyncError, onSyncStatus, onSemChave, pendenciasAbertas, pendenteDesde, onSemEspaco, temSemEspaco } from './cloud';
 import { getCidadeFato } from './cidadeFatos.js';
 import { evalValor, contaInvalida, PreviaConta } from './conta.jsx';
+import { lembreteMenstruacao } from './saudeCalc.js';
 
 // Relógio vivo: força um re-render a cada minuto. Assim a DATA vira sozinha à
 // meia-noite e a EDIÇÃO (cards + frase) vira às 6h e às 14h, sem recarregar.
@@ -893,6 +894,54 @@ function PossoGastarHoje() {
   );
 }
 
+// Lembrete da menstruação (dez/2026): perto da data prevista pede o PRIMEIRO dia;
+// marcado o primeiro, pede o ÚLTIMO. Grava no mesmo lugar da Life › Saúde.
+// Fora dessas janelas não aparece nada (regra em saudeCalc.js).
+function MenstruacaoHoje() {
+  const life = useLife();
+  const hojeK = ymd(hojeMid());
+  const regs = life.saude?.menstruacao || [];
+  const lem = lembreteMenstruacao(regs, hojeK);
+  const [outro, setOutro] = useState(false);
+  const [dia, setDia] = useState(hojeK);
+  if (!lem) return null;
+  const cor = '#c2548f';
+  const dm = (k) => `${k.slice(8, 10)}/${k.slice(5, 7)}`;
+  const marcar = (k) => {
+    if (lem.tipo === 'inicio') life.saveSaudeItem('menstruacao', { data: k });
+    else {
+      const r = regs.find(x => x.id === lem.id);
+      if (r) life.saveSaudeItem('menstruacao', { ...r, fim: k });
+    }
+    setOutro(false); setDia(hojeK);
+  };
+  const texto = lem.tipo === 'inicio'
+    ? (lem.faltam > 0 ? `Deve vir por volta de ${dm(lem.proxima)}. Quando vier, marque o primeiro dia.`
+      : lem.faltam === 0 ? 'Deve vir hoje. Quando vier, marque o primeiro dia.'
+      : `Era pra ter vindo em ${dm(lem.proxima)}. Já veio? Marque o primeiro dia.`)
+    : `Começou em ${dm(lem.inicio)} (hoje é o ${lem.dia}º dia). Quando acabar, marque o último dia.`;
+  const minimo = lem.tipo === 'fim' ? lem.inicio : undefined;
+  const btn = { border: 'none', borderRadius: 10, padding: '9px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer' };
+  return (
+    <div style={{ marginBottom: 24, border: '1px solid ' + cor + '33', background: cor + '0c', borderRadius: 16, padding: '12px 16px' }}>
+      <div style={{ fontSize: 11, color: cor, letterSpacing: '1px', textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>Menstruação</div>
+      <div style={{ fontSize: 14, color: '#333', lineHeight: 1.45, marginBottom: 10 }}>{texto}</div>
+      {!outro ? (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button onClick={() => marcar(hojeK)} style={{ ...btn, background: cor, color: '#fff' }}>{lem.tipo === 'inicio' ? 'Veio hoje' : 'Acabou hoje'}</button>
+          <button onClick={() => setOutro(true)} style={{ ...btn, background: '#fff', color: cor, border: '1px solid ' + cor + '55' }}>Outro dia</button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <input type="date" value={dia} min={minimo} max={hojeK} onChange={e => setDia(e.target.value)} style={{ padding: '8px 10px', border: '1px solid #e2e2e2', borderRadius: 10, fontSize: 14, fontFamily: 'inherit' }} />
+          <button onClick={() => dia && marcar(dia)} style={{ ...btn, background: cor, color: '#fff' }}>Marcar</button>
+          <button onClick={() => setOutro(false)} style={{ ...btn, background: 'none', color: '#999', padding: '9px 6px' }}>cancelar</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Acompanhamento do dia: a Mari preenche todo dia (sono, trabalho, exercício, comida
 // saudável, fio dental, leitura). Salva no calendarStore (chave do dia); o histórico
 // aparece na Retrospectiva › Acompanhamento, onde também dá pra editar dias passados.
@@ -1054,6 +1103,7 @@ function Feed({ isWide }) {
         <VRHoje />
         <PossoGastarHoje />
         <TrackingHoje />
+        <MenstruacaoHoje />
       </div>
     </div>
   );
