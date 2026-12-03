@@ -533,7 +533,7 @@ function LeiturasRetro({ onBack, isWide }) {
       <button onClick={() => setVerTrechos(true)} style={{ width: '100%', marginBottom: 16, padding: '11px 0', borderRadius: 11, border: '1px solid ' + COR_LIVROS + '55', background: COR_LIVROS + '10', color: '#5d3f7e', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>✎ Trechos favoritos ›</button>
 
       {lidos.length === 0 ? (
-        <p style={{ fontSize: 13, color: '#bbb', fontStyle: 'italic', padding: '20px 0', lineHeight: 1.6 }}>Nenhum livro com ano de leitura ainda. Marque "lido em ANO" nos livros (Explorar › Próximas leituras) que eles aparecem aqui.</p>
+        <p style={{ fontSize: 13, color: '#bbb', fontStyle: 'italic', padding: '20px 0', lineHeight: 1.6 }}>Nenhum livro com ano de leitura ainda. Os livros vêm da antiga lista de Próximas leituras (só os lidos ficaram).</p>
       ) : <>
         {anosCron.length > 1 && <>
           <div style={{ fontSize: 11, color: COR_LIVROS, letterSpacing: '0.3px', textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>livros por ano</div>

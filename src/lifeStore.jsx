@@ -497,11 +497,19 @@ export function ensureApagarMusicaECartaz(d) {   // exportada só pro teste; sai
   if (d.apagadoMusicaECartaz) return d;
   return { ...d, apagadoMusicaECartaz: true, musica: [], culturalPassadoApagado: [] };
 }
+// BILHETE DE USO ÚNICO — 03/dez/2026, a pedido dela: a lista de Próximas leituras
+// foi pro app de livros dela. Saem os livros NÃO lidos; os lidos ficam porque são
+// eles que montam a Retrospectiva › Leituras e as sugestões do Acompanhamento.
+export function ensureLeiturasSoLidos(d) {   // exportada só pro teste; sai junto com a função
+  if (d.leiturasSoLidos) return d;
+  return { ...d, leiturasSoLidos: true, leituras: (d.leituras || []).filter(l => l && l.lido) };
+}
 function runLifeSeeds(d) {
   const seeds = [rolarComprasVencidas, rolarPlanosVencidos, ensureCarteiraMesAtual,
     ensureGastosOut26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */,
     ensureLimparCulturalNov26 /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */,
-    ensureApagarMusicaECartaz /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */];
+    ensureApagarMusicaECartaz /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */,
+    ensureLeiturasSoLidos /* BILHETE DE USO ÚNICO — tirar daqui junto com a função */];
   return seeds.reduce((acc, fn) => fn(acc), d);
 }
 const LifeContext = createContext(null);
@@ -873,14 +881,10 @@ export function LifeProvider({ children }) {
   const updateViagemCatGasto = (id, catId, gid, patch) => { const r = _ocDe(id); if (!r) return; _mapCats(r, c => c.id === catId ? { ...c, gastos: (c.gastos || []).map(x => x.id === gid ? { ...x, ...patch } : x) } : c); };
   const deleteViagemCatGasto = (id, catId, gid) => { const r = _ocDe(id); if (!r) return; _mapCats(r, c => c.id === catId ? { ...c, gastos: (c.gastos || []).filter(x => x.id !== gid) } : c); };
 
-  // ---- Próximas leituras (livros a ler; tema em vez de sinopse, sem spoiler) ----
+  // ---- Leituras: os LIDOS da antiga lista de Próximas leituras (a seção saiu em
+  // dez/2026). Ninguém edita mais; alimentam a Retrospectiva › Leituras e o Acompanhamento.
   // leitura = { id, titulo, autor?, pais?, ano?, genero?, temas:[string], nota?, lido? }
   const leituras = data.leituras || [];
-  const saveLeitura = (l) => persist({ ...data, leituras: l.id && leituras.some(x => x.id === l.id)
-    ? leituras.map(x => x.id === l.id ? l : x)
-    : [...leituras, { ...l, id: uid('lv') }] });
-  const deleteLeitura = (id) => persist({ ...data, leituras: leituras.filter(x => x.id !== id) });
-  const toggleLeituraLido = (id) => persist({ ...data, leituras: leituras.map(x => x.id === id ? { ...x, lido: !x.lido } : x) });
 
   // ---- Estudos › Acompanhamento de leituras (livro em curso, de perto) ----
   // Diferente das "Próximas leituras" (catálogo): aqui acompanha-se a leitura ATUAL com
@@ -1274,7 +1278,7 @@ export function LifeProvider({ children }) {
     viagens, saveViagem, deleteViagem,
     viagensFuturas, saveViagemFutura, deleteViagemFutura,
     setViagemOrcamento, saveViagemCategoria, deleteViagemCategoria, addViagemCatGasto, updateViagemCatGasto, deleteViagemCatGasto,
-    leituras, saveLeitura, deleteLeitura, toggleLeituraLido,
+    leituras,
     acompLeituras, saveAcompLeitura, deleteAcompLeitura, savePersonagem, deletePersonagem, saveNotaLeitura, deleteNotaLeitura,
     legendas, addLegGrupo, renameLegGrupo, deleteLegGrupo, moveLegGrupo, saveLegenda, deleteLegenda,
     viagensQuero, addQueroGrupo, renameQueroGrupo, deleteQueroGrupo, moveQueroGrupo, addQueroItem, saveQueroItemTexto, deleteQueroItem, addQueroNota, saveQueroNotaTexto, deleteQueroNota,

@@ -14,7 +14,6 @@ const lazyDe = (imp, nome) => lazy(() => imp().then(m => ({ default: nome ? m[no
 const LifePage = lazyDe(() => import('./Life.jsx'));
 const CulturalSection = lazyDe(() => import('./Life.jsx'), 'CulturalSection');
 const AssistirSection = lazyDe(() => import('./Life.jsx'), 'AssistirSection');
-const LeiturasSection = lazyDe(() => import('./Life.jsx'), 'LeiturasSection');
 const ReportagensSection = lazyDe(() => import('./Life.jsx'), 'ReportagensSection');
 const PlanoCheckSheet = lazyDe(() => import('./Life.jsx'), 'PlanoCheckSheet');
 const RetrospectivaPage = lazyDe(() => import('./Retrospectiva.jsx'));
@@ -1115,12 +1114,12 @@ function Feed({ isWide }) {
   );
 }
 
-// Explorar: cinco seções, e só (Reportagens veio da Life › Estudos em nov/2026). Os cards de conteúdo (texto, cartas, imagem,
+// Explorar: quatro seções, e só (Reportagens veio da Life › Estudos em nov/2026;
+// Próximas leituras saiu em dez/2026 — a lista foi pro app de livros dela). Os cards de conteúdo (texto, cartas, imagem,
 // cena, mito, mundo) saíram em ago/2026 — não era mais essa a intenção do app.
 const EXPLORE_SECOES = [
   { id: 'cultural', label: 'Calendário cultural',    cor: '#c2548f', Comp: () => CulturalSection },
   { id: 'assistir', label: 'Conteúdos para assistir', cor: '#4f7cca', Comp: () => AssistirSection },
-  { id: 'leituras', label: 'Próximas leituras',       cor: '#7a5c9e', Comp: () => LeiturasSection },
   { id: 'reportagens', label: 'Reportagens',          cor: '#b5523b', Comp: () => ReportagensSection },
   { id: 'esportes', label: 'Esportes',                cor: '#e2603a', Comp: () => EsportesSection },
 ];
