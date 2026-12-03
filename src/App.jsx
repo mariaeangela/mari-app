@@ -404,6 +404,7 @@ function HojeAgenda() {
   const life = useLife();
   const [editing, setEditing] = useState(null);
   const [editCheck, setEditCheck] = useState(null);
+  const [novo, setNovo] = useState(false);   // o + do cabeçalho: adiciona no dia sem ir pro Calendário
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   // passa life.planos → itens do checklist com prazo == hoje entram aqui (não em "próximos")
   // Antes dos itens de hoje vêm as tarefas que REPETEM e ficaram pra trás (ex.: a de
@@ -414,10 +415,14 @@ function HojeAgenda() {
   // Dia coringa (o da estrelinha no calendário) abre o bloco: é o tom do dia,
   // não mais um item da fila — por isso vem ANTES de tudo, e sem ☑.
   const coringas = coringasDoDia(cal.data, hoje);
-  if (!items.length && !coringas.length) return null;
+  // Dia vazio: fica só o cabeçalho com o +, pra dar pra adicionar mesmo assim.
   return (
     <div style={{ marginBottom: 24 }}>
-      <p style={{ fontSize: 11, color: '#aaa', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 8 }}>hoje</p>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+        <p style={{ fontSize: 11, color: '#aaa', letterSpacing: '1px', textTransform: 'uppercase', margin: 0 }}>hoje</p>
+        <button onClick={() => setNovo(true)} title="adicionar tarefa ou evento hoje" aria-label="adicionar tarefa ou evento hoje" style={{ width: 28, height: 28, borderRadius: 8, border: '1px solid #e2e2e2', background: '#fff', color: '#888', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 0 }}>+</button>
+      </div>
+      {!items.length && !coringas.length && <p style={{ fontSize: 13, color: '#bbb', fontStyle: 'italic', margin: '0 0 4px' }}>nada marcado pra hoje</p>}
       {coringas.map(n => (
         <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #f0f0f0' }}>
           <span style={{ fontSize: 13, lineHeight: 1, color: CORINGA_COR, flexShrink: 0, width: 9, textAlign: 'center' }}>★</span>
@@ -439,6 +444,7 @@ function HojeAgenda() {
         </div>
       ))}
       {editing && <AddSheet editing={editing} onClose={() => setEditing(null)} />}
+      {novo && <AddSheet initialDate={ymd(hoje)} onClose={() => setNovo(false)} />}
       {editCheck && <Suspense fallback={null}><PlanoCheckSheet item={editCheck} onClose={() => setEditCheck(null)} /></Suspense>}
     </div>
   );
