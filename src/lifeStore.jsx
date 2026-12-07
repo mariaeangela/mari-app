@@ -505,19 +505,19 @@ export function ensureLeiturasSoLidos(d) {   // exportada só pro teste; sai jun
   if (d.leiturasSoLidos) return d;
   return { ...d, leiturasSoLidos: true, leituras: (d.leituras || []).filter(l => l && l.lido) };
 }
-// BILHETE DE USO ÚNICO — 07/dez/2026: matérias da piauí 226, 234, 236–243 e da
+// BILHETE DE USO ÚNICO — 07/dez/2026: matérias da piauí 226, 227, 230–243 e da
 // piuí de outubro, tiradas dos EPUBs que ela mandou. Escreve só no CATÁLOGO
 // (`reportagens`); as marcas dela (★ ✓ ♥ comentário) não são tocadas. Edição ou
 // matéria que já estiver lá não entra de novo.
 export function ensurePiauiDez26(d) {   // exportada só pro teste; sai junto com a função
-  if (d.piauiDez26) return d;
+  if (d.piauiDez26b) return d;   // "b": a 2ª leva (227, 230–233, 235) roda mesmo onde a 1ª já rodou
   const cat = d.reportagens || {};
   const edAntes = cat.edicoes || [], matAntes = cat.materias || [];
   const temEd = new Set(edAntes.map(e => e.n));
   const temId = new Set(matAntes.map(m => m.id));
   const edicoes = [...edAntes, ...PIAUI_EDICOES_DEZ26.filter(e => !temEd.has(e.n))].sort((a, b) => b.n - a.n);
   const materias = [...matAntes, ...PIAUI_MATERIAS_DEZ26.filter(m => !temId.has(m.id) && !temEd.has(m.ed))];
-  return { ...d, piauiDez26: true, reportagens: { ...cat, edicoes, materias } };
+  return { ...d, piauiDez26b: true, reportagens: { ...cat, edicoes, materias } };
 }
 function runLifeSeeds(d) {
   const seeds = [rolarComprasVencidas, rolarPlanosVencidos, ensureCarteiraMesAtual,
