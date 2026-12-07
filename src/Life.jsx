@@ -5533,7 +5533,7 @@ function MarcasReportagem({ m, marca, grande }) {
 
 // Tocar na matéria: ela inteira + ☆ ✓ + o comentário. O comentário grava ao
 // tocar em Salvar E ao fechar de qualquer jeito — texto escrito não se perde.
-function ReportagemSheet({ m, mes, onClose }) {
+function ReportagemSheet({ m, mes, nomeEd, onClose }) {
   const life = useLife();
   const marca = life.reportagensMarcas?.[m.id] || {};
   const [texto, setTexto] = useState(marca.comentario || '');
@@ -5546,7 +5546,7 @@ function ReportagemSheet({ m, mes, onClose }) {
     <div onClick={fechar} style={overlay}>
       <div onClick={e => e.stopPropagation()} style={sheet}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 11.5, color: '#999' }}>piauí {m.ed}{mes ? ` · ${mes}` : ''}</span>
+          <span style={{ fontSize: 11.5, color: '#999' }}>{nomeEd || ('piauí ' + m.ed)}{mes ? ` · ${mes}` : ''}</span>
           <button onClick={fechar} style={{ background: 'none', border: 'none', fontSize: 24, color: '#aaa', cursor: 'pointer' }}>×</button>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
@@ -5601,6 +5601,7 @@ export function ReportagensSection({ onBack, backLabel = 'Explorar' }) {
   const alternar = (n) => setAbertas(s => { const nx = new Set(s); if (nx.has(n)) nx.delete(n); else nx.add(n); return nx; });
   const chip = (ativo, cor) => ({ border: '1px solid ' + (ativo ? cor : '#e2e2e2'), background: ativo ? cor : '#fff', color: ativo ? '#fff' : '#666', borderRadius: 20, padding: '6px 12px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' });
   const mesDe = (ed) => edicoes.find(e => e.n === ed)?.mes;
+  const nomeDe = (ed) => edicoes.find(e => e.n === ed)?.rotulo || ('piauí ' + ed);   // a piuí (infantil) tem rótulo próprio
   const blocos = edicoes.map(e => {
     const daEd = materias.filter(m => m.ed === e.n);
     const itens = daEd.filter(passa).sort((a, b) => ORDEM_TIPO_REPORT[a.tipo] - ORDEM_TIPO_REPORT[b.tipo]);
@@ -5647,7 +5648,7 @@ export function ReportagensSection({ onBack, backLabel = 'Explorar' }) {
             return (
               <div key={e.n} style={{ marginBottom: 8, border: '1px solid #eee', borderRadius: 14, background: '#fff', overflow: 'hidden' }}>
                 <button onClick={() => !junta && alternar(e.n)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', background: 'none', border: 'none', cursor: junta ? 'default' : 'pointer', textAlign: 'left' }}>
-                  <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 700, color: COR_REPORT, minWidth: 40 }}>{e.n}</span>
+                  <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 700, color: COR_REPORT, minWidth: 40 }}>{e.rotulo || e.n}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontSize: 14, color: '#222', fontWeight: 600 }}>{e.mes}</span>
                     <span style={{ display: 'block', fontSize: 11.5, color: '#999', marginTop: 2 }}>
@@ -5687,7 +5688,7 @@ export function ReportagensSection({ onBack, backLabel = 'Explorar' }) {
         </>
       )}
 
-      {aberta && <ReportagemSheet m={aberta} mes={mesDe(aberta.ed)} onClose={() => setAberta(null)} />}
+      {aberta && <ReportagemSheet m={aberta} mes={mesDe(aberta.ed)} nomeEd={nomeDe(aberta.ed)} onClose={() => setAberta(null)} />}
     </div>
   );
 }
