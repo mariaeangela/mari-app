@@ -1005,7 +1005,7 @@ function MetasMes({ mesKey, mesLabel }) {
               onKeyDown={e => { if (e.key === 'Enter') guardar(); if (e.key === 'Escape') setEditId(null); }}
               style={{ ...inputStyle, flex: 1, minWidth: 0, width: 'auto', padding: '6px 9px' }} />
           ) : (
-            <span onClick={() => { setEditId(m.id); setEditTxt(m.texto); }} title="tocar para editar" style={{ flex: 1, fontSize: 14, color: '#333', cursor: 'text', textDecoration: m.feito ? 'line-through' : 'none', opacity: m.feito ? 0.5 : 1 }}>{m.texto}</span>
+            <span onClick={() => { setEditId(m.id); setEditTxt(m.texto); }} title="tocar para editar" style={{ flex: 1, fontSize: 14, color: '#333', cursor: 'text', textDecoration: m.feito ? 'line-through' : 'none', opacity: m.feito ? 0.5 : 1 }}>{m.texto}{m.desde && m.desde !== mesKey && <span title='meta que não foi cumprida e passou pra cá' style={{ fontSize: 11, color: '#bbb', marginLeft: 6, textDecoration: 'none', display: 'inline-block' }}>desde {MESES[Number(m.desde.slice(5, 7)) - 1].slice(0, 3).toLowerCase()}{m.desde.slice(0, 4) !== mesKey.slice(0, 4) ? ' ' + m.desde.slice(2, 4) : ''}</span>}</span>
           )}
           <button onClick={() => cal.deleteMeta(mesKey, m.id)} style={{ background: 'none', border: 'none', color: '#ccc', cursor: 'pointer', fontSize: 16, flexShrink: 0 }}>×</button>
         </div>

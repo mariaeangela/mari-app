@@ -16,6 +16,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { fetchCalendario, pushCalendario, saveCalendarioNow, UNREACHABLE, RESGATE, temPendente, guardarNaLixeira, gravarLocal } from './cloud';
 import { rebasear } from './mesclar.js';
+import { rolarMetas } from './metasRolar.js';
 import { coringaAdd, coringaRename, coringaMove, coringaDelete } from './calendarConfig.js';
 
 const KEY = 'diagonal_calendario';
@@ -84,7 +85,8 @@ function ensureProvasCorrida(d) {
 }
 
 // Aplica todos os seeds idempotentes do calendário, na ordem.
-function runSeeds(d) { return ensureProvasCorrida(ensureLivrosLidos2026(ensureLembreteSpotify(d))); }
+// Por último, as metas pendentes de meses passados vêm pro mês atual.
+function runSeeds(d) { return rolarMetas(ensureProvasCorrida(ensureLivrosLidos2026(ensureLembreteSpotify(d))), hojeKey().slice(0, 7)); }
 
 function readLocal() {
   try { return { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
