@@ -1003,6 +1003,7 @@ function TrackingHoje() {
         {toggle('comidaSaudavel', 'Comida saudável')}
         {toggle('fioDental', 'Fio dental')}
         {toggle('leu', 'Leitura')}
+        {toggle('xadrez', 'Xadrez')}
       </div>
     </div>
   );

@@ -5597,6 +5597,25 @@ export function ReportagensSection({ onBack, backLabel = 'Explorar' }) {
       vazio: 'Depois de marcar ✓, a estrela vira ♡. Toque nele nas que você mais gostou e elas aparecem aqui.' },
   };
   const passa = (m) => (tipo === 'todos' || m.tipo === tipo) && (!vista || VISTAS[vista].f(m));
+  // Roleta: sorteia uma das ★ (quero ler, ainda não lidas). Gira ~1s passando
+  // títulos e para numa; tocar nela abre a matéria. Não repete a última se der.
+  const [roleta, setRoleta] = useState(null);   // { m, girando } | { vazio: true }
+  const giro = useRef(null);
+  useEffect(() => () => clearInterval(giro.current), []);
+  const girar = () => {
+    const pool = materias.filter(quero);
+    clearInterval(giro.current);
+    if (!pool.length) { setRoleta({ vazio: true }); return; }
+    const ultima = roleta?.m?.id;
+    const sorteia = () => pool[Math.floor(Math.random() * pool.length)];
+    giro.current = setInterval(() => setRoleta({ m: sorteia(), girando: true }), 70);
+    setTimeout(() => {
+      clearInterval(giro.current);
+      let m = sorteia();
+      for (let i = 0; i < 5 && pool.length > 1 && m.id === ultima; i++) m = sorteia();
+      setRoleta({ m, girando: false });
+    }, 1100);
+  };
   const lidas = materias.filter(lida).length;
   const alternar = (n) => setAbertas(s => { const nx = new Set(s); if (nx.has(n)) nx.delete(n); else nx.add(n); return nx; });
   const chip = (ativo, cor) => ({ border: '1px solid ' + (ativo ? cor : '#e2e2e2'), background: ativo ? cor : '#fff', color: ativo ? '#fff' : '#666', borderRadius: 20, padding: '6px 12px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' });
@@ -5632,7 +5651,33 @@ export function ReportagensSection({ onBack, backLabel = 'Explorar' }) {
               const n = materias.filter(v.f).length;
               return <button key={id} onClick={() => setVista(x => x === id ? null : id)} style={chip(vista === id, v.cor)}>{v.label}{n ? ` (${n})` : ''}</button>;
             })}
+            <button onClick={girar} title="sorteia uma das ★ pra você ler" style={chip(!!roleta, COR_REPORT)}>🎲 Roleta</button>
           </div>
+
+          {roleta && (
+            <div style={{ position: 'relative', padding: '14px 16px', borderRadius: 14, background: '#fff6d6', border: '1px solid #e0c060', marginBottom: 14 }}>
+              <button onClick={() => { clearInterval(giro.current); setRoleta(null); }} title="fechar" style={{ position: 'absolute', top: 6, right: 8, border: 'none', background: 'none', color: '#b59a4a', fontSize: 18, cursor: 'pointer' }}>×</button>
+              {roleta.vazio ? (
+                <p style={{ margin: 0, fontSize: 13.5, color: '#886a10', lineHeight: 1.5, paddingRight: 18 }}>Nenhuma matéria com ★ ainda. Toque na ☆ das que você quer ler e a roleta sorteia entre elas.</p>
+              ) : (
+                <>
+                  <p style={{ margin: '0 0 4px', fontSize: 10.5, color: '#b08a1e', textTransform: 'uppercase', letterSpacing: '0.8px', fontWeight: 700 }}>{roleta.girando ? 'girando…' : 'a roleta indica'}</p>
+                  <div onClick={() => !roleta.girando && setAberta(roleta.m)} style={{ cursor: roleta.girando ? 'default' : 'pointer', paddingRight: 18, opacity: roleta.girando ? 0.55 : 1 }}>
+                    <p style={{ margin: '0 0 2px', fontSize: 11.5, color: '#999' }}>{nomeDe(roleta.m.ed)}{roleta.m.chapeu ? ` · ${roleta.m.chapeu}` : ''}</p>
+                    <p style={{ margin: 0, fontFamily: "'Playfair Display', serif", fontSize: 19, fontWeight: 700, color: '#222', lineHeight: 1.25 }}>{roleta.m.titulo}</p>
+                    {!roleta.girando && roleta.m.linha && <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#666', lineHeight: 1.45 }}>{roleta.m.linha}</p>}
+                    {!roleta.girando && roleta.m.autor && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: '#999' }}>{roleta.m.autor}</p>}
+                  </div>
+                  {!roleta.girando && (
+                    <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                      <button onClick={() => setAberta(roleta.m)} style={{ border: 'none', background: '#d49b00', color: '#fff', borderRadius: 20, padding: '6px 14px', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>abrir</button>
+                      <button onClick={girar} style={{ border: '1px solid #e0c060', background: '#fff', color: '#886a10', borderRadius: 20, padding: '6px 14px', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>🎲 girar de novo</button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
 
           {vista && blocos.length === 0 && (
             <div style={{ padding: 18, borderRadius: 14, background: VISTAS[vista].fundo, border: '1px dashed ' + VISTAS[vista].borda, textAlign: 'center', fontSize: 13.5, color: VISTAS[vista].texto, lineHeight: 1.5 }}>

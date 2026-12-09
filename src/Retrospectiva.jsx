@@ -1045,7 +1045,7 @@ function ViagemForm({ editing, onClose }) {
 // qualquer dia ou preencher um que ficou pra trás.
 const COR_HAB = '#3fb6a8';
 // Os hábitos liga/desliga, na mesma ordem da Tela Hoje.
-const HABS_TRACK = [['exercicio', 'Exercício', '🏃'], ['comidaSaudavel', 'Comida saudável', '🥗'], ['fioDental', 'Fio dental', '🦷'], ['leu', 'Leitura', '📖']];
+const HABS_TRACK = [['exercicio', 'Exercício', '🏃'], ['comidaSaudavel', 'Comida saudável', '🥗'], ['fioDental', 'Fio dental', '🦷'], ['leu', 'Leitura', '📖'], ['xadrez', 'Xadrez', '♟️']];
 // Horas guardadas em decimal, mostradas em hh:mm (7,5 → 7:30). Aceita só o número.
 const fmtHoraHM = (v) => { if (v == null) return ''; const tot = Math.round(v * 60); return `${Math.floor(tot / 60)}:${String(tot % 60).padStart(2, '0')}`; };
 const parseHoraHM = (s) => {
