@@ -196,3 +196,16 @@ describe('4. aparelho sem espaço falha ALTO', () => {
     expect(avisos).toContain(true);
   });
 });
+
+describe('lixeira sem cópias repetidas', () => {
+  beforeEach(() => { vi.stubGlobal('localStorage', fakeStorage()); });
+  it('a mesma versão (mudando só o carimbo) não ocupa outra vaga', async () => {
+    const cloud = await import('./cloud.js');
+    cloud.guardarNaLixeira('life-local', { a: 1, _rev: 5 }, 'velha boa');
+    cloud.guardarNaLixeira('life-local', { a: 2, _rev: 6 }, 'outra');
+    cloud.guardarNaLixeira('life-local', { a: 2, _rev: 7 }, 'repetida');
+    cloud.guardarNaLixeira('calendario-local', { a: 2 }, 'outra parte entra');
+    const l = cloud.lerLixeira();
+    expect(l.map(x => x.motivo)).toEqual(['outra parte entra', 'outra', 'velha boa']);
+  });
+});

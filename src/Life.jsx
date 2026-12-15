@@ -5987,12 +5987,21 @@ function TrazerDeVolta() {
       let doc;
       try { doc = JSON.parse(String(leitor.result || '')); }
       catch { setErro('Este arquivo não é um backup do Diagonal (não consegui ler).'); return; }
+      // A cópia baixada de "Cópias que ficaram neste aparelho" é só UMA parte, sem
+      // embrulho: vê de qual é (pelo nome do arquivo ou pelo jeito) e embrulha.
+      if (doc && typeof doc === 'object' && !Array.isArray(doc) && !doc.life && !doc.calendario && !doc.saved) {
+        const parte = /diagonal-copia-calendario/.test(f.name) || (doc.events && doc.tasks) ? 'calendario'
+          : /diagonal-copia-life/.test(f.name) || doc.compras || doc.aprendizados || doc.viagensFuturas ? 'life' : null;
+        if (parte) doc = { [parte]: doc };
+      }
       if (!doc || typeof doc !== 'object' || (!doc.life && !doc.calendario && !doc.saved)) {
         setErro('Este arquivo não é um backup do Diagonal. Procure o que começa com "diagonal-backup".');
         return;
       }
       const resumo = [];
       if (doc.life) resumo.push(['Anotações e listas', oQueTem('life', doc.life)]);
+      if (!doc.life && doc.calendario) resumo.push(['Anotações e listas', 'não mexe (o arquivo só tem o Calendário)']);
+      if (doc.life && !doc.calendario) resumo.push(['Calendário', 'não mexe (o arquivo só tem Anotações e listas)']);
       if (doc.calendario) resumo.push(['Calendário', oQueTem('calendario', doc.calendario)]);
       if (Array.isArray(doc.saved)) resumo.push(['Salvos', `${doc.saved.length} itens`]);
       setArquivo({ nome: f.name, doc, resumo, quando: doc._exportadoEm });
@@ -6002,7 +6011,7 @@ function TrazerDeVolta() {
   };
 
   const trocar = async () => {
-    if (!window.confirm('Trocar TUDO que está no app pelo que tem neste arquivo?\n\nO que está agora vai pra "cópias que ficaram neste aparelho" antes — dá pra desfazer.')) return;
+    if (!window.confirm('Trocar pelo que tem neste arquivo? (só as partes que estão nele)\n\nO que está agora vai pra "cópias que ficaram neste aparelho" antes — dá pra desfazer.')) return;
     setEstado('trocando');
     const d = arquivo.doc;
     const oks = [];
@@ -6176,9 +6185,15 @@ function SumiuAlgo() {
 }
 
 // 3) Cópias que o app guardou NESTE aparelho antes de deixar a nuvem substituir
-// alguma coisa. Só aparece quando existe alguma. Não volta sozinho de propósito:
-// baixa o arquivo, a gente olha e decide — voltar às cegas é se perder duas vezes.
+// alguma coisa. Só aparece quando existe alguma. Nada volta às cegas: cada cópia
+// diz de que parte é e o que tem dentro, e "voltar pra esta" pede confirmação
+// (o que está no ar vira cópia antes). Pedido dela em dez/2026: no celular só dava
+// pra baixar, e o arquivo baixado não entrava no "Trazer meu arquivo de volta".
+const PARTE_COPIA = (secao) => (String(secao).startsWith('calendario') ? 'calendario' : String(secao).startsWith('life') ? 'life' : null);
 function CopiasNoAparelho() {
+  const life = useLife();
+  const cal = useCalendar();
+  const [aviso, setAviso] = useState('');
   const [itens, setItens] = useState(() => lerLixeira());
   useEffect(() => { const id = setInterval(() => setItens(lerLixeira()), 10000); return () => clearInterval(id); }, []);
   if (!itens.length) return null;
@@ -6189,22 +6204,43 @@ function CopiasNoAparelho() {
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
+  const voltar = async (it) => {
+    const parte = PARTE_COPIA(it.secao);
+    if (!parte) return;
+    const nome = parte === 'life' ? 'Anotações e listas' : 'Calendário';
+    if (!window.confirm(`Voltar ${nome} para a cópia de ${quandoTxt(it.ts)}?\n\n${oQueTem(parte, it.doc)}\n\nO que você mudou em ${nome} depois disso sai (o que está agora vira uma cópia antes, e a nuvem também guarda as últimas versões). As outras partes não mudam.`)) return;
+    setAviso('voltando…');
+    const ok = await (parte === 'life' ? life.trocarTudo(it.doc) : cal.trocarTudo(it.doc));
+    setItens(lerLixeira());
+    setAviso(ok ? '✓ Pronto, voltou. Agora recarregue o app (e os outros aparelhos).' : 'Entrou neste aparelho, mas não consegui confirmar na nuvem. Aperte o botão Salvar e confira.');
+  };
   return (
     <div style={{ marginTop: 26, paddingTop: 20, borderTop: '1px solid #eee' }}>
       <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, color: '#111', margin: '0 0 4px' }}>Cópias que ficaram neste aparelho</h3>
       <p style={{ fontSize: 12.5, color: '#999', margin: '0 0 10px', lineHeight: 1.6 }}>
         Versões que estavam aqui e foram trocadas pela da nuvem. Guardadas por precaução:
-        se sentir falta de alguma coisa, baixe e me mande.
+        se sentir falta de alguma coisa, dá pra voltar pra ela aqui mesmo (ou baixar e guardar).
+        Ficam só as 3 últimas — se for usar uma, baixe antes de fechar o app.
       </p>
-      {itens.map((it, i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 0', borderBottom: '1px solid #f3f3f3' }}>
-          <span style={{ flex: 1, fontSize: 12.5, color: '#555' }}>
-            {quandoTxt(it.ts)}
-            <span style={{ display: 'block', fontSize: 11, color: '#aaa', lineHeight: 1.45, marginTop: 2 }}>{it.motivo}</span>
-          </span>
-          <button onClick={() => baixar(it)} style={btnPeq}>⤓ baixar</button>
-        </div>
-      ))}
+      {aviso && <p style={{ fontSize: 12, color: aviso.startsWith('✓') ? '#1a7a4f' : aviso === 'voltando…' ? '#999' : '#c0392b', margin: '0 0 8px', lineHeight: 1.5 }}>{aviso}</p>}
+      {itens.map((it, i) => {
+        const parte = PARTE_COPIA(it.secao);
+        return (
+          <div key={i} style={{ padding: '9px 0', borderBottom: '1px solid #f3f3f3' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ flex: 1, fontSize: 12.5, color: '#555' }}>
+                {quandoTxt(it.ts)}{parte && <b style={{ color: '#3f7cac', fontWeight: 700 }}> · {parte === 'life' ? 'Anotações e listas' : 'Calendário'}</b>}
+                <span style={{ display: 'block', fontSize: 11, color: '#aaa', lineHeight: 1.45, marginTop: 2 }}>{it.motivo}</span>
+              </span>
+              <button onClick={() => baixar(it)} style={btnPeq}>⤓ baixar</button>
+            </div>
+            {parte && <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+              <span style={{ flex: 1, fontSize: 11.5, color: '#777', lineHeight: 1.5 }}>{oQueTem(parte, it.doc)}</span>
+              <button onClick={() => voltar(it)} style={{ ...btnPeq, borderColor: '#f0c0c0', color: '#d05050' }}>voltar pra esta</button>
+            </div>}
+          </div>
+        );
+      })}
     </div>
   );
 }

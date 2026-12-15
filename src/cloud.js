@@ -123,8 +123,14 @@ export function pendenciasAbertas() { return Object.keys(lerPend()); }
 const LIXO_KEY = 'diagonal_lixeira';
 const LIXO_MAX = 3;
 export function lerLixeira() { try { return JSON.parse(localStorage.getItem(LIXO_KEY) || '[]'); } catch { return []; } }
+// Cópia IGUAL a uma que já está guardada (da mesma parte) não entra: antes, cada
+// abertura do app guardava o local mesmo sem nada diferente, e em duas aberturas
+// as 3 vagas se enchiam de cópias repetidas e a cópia boa (dez/2026) sumia.
+const semRev = (d) => { try { return JSON.stringify({ ...d, _rev: 0 }); } catch { return ''; } };
 export function guardarNaLixeira(secao, doc, motivo) {
   if (!doc) return;
+  const essa = semRev(doc);
+  if (lerLixeira().some(it => it.secao === secao && semRev(it.doc) === essa)) return;
   let lista = [{ ts: Date.now(), secao, motivo: motivo || '', doc }, ...lerLixeira()].slice(0, LIXO_MAX);
   while (lista.length) {
     try { localStorage.setItem(LIXO_KEY, JSON.stringify(lista)); return; }
