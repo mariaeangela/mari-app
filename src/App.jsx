@@ -886,14 +886,18 @@ function PossoGastarViagem() {
   );
 }
 
-// Posso gastar na capa: só o de Mercado (o "Total" saiu da tela em nov/2026, a
-// pedido dela — os dados dele continuam guardados no ciclo), ciclo 27→26.
+// Posso gastar na capa, ciclo 27→26. O "Total" (valor no começo do mês e os
+// gastos anotados) saiu da tela em nov/2026 e VOLTOU a pedido dela a partir do
+// ciclo de janeiro/2027 (27 dez → 26 jan). Os ciclos de dez/2026 pra trás seguem
+// só com Mercado, como ela usou.
+const TOTAL_VOLTA_EM = '2026-12-27';
 function PossoGastarHoje() {
   const { cycleKey } = cicloDia27(hojeMid());
   const cor = '#b06d1e';
   return (
     <div style={{ marginBottom: 24, border: '1px solid ' + cor + '2e', background: cor + '0a', borderRadius: 16, padding: '12px 16px 8px' }}>
       <div style={{ fontSize: 11, color: cor, letterSpacing: '1px', textTransform: 'uppercase', fontWeight: 700 }}>Posso gastar</div>
+      {cycleKey >= TOTAL_VOLTA_EM && <PossoBucket ck={cycleKey} bucket="total" label="Total" />}
       <PossoBucket ck={cycleKey} bucket="mercado" label="Mercado" />
     </div>
   );
