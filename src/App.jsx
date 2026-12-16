@@ -415,14 +415,15 @@ function HojeAgenda() {
   // Dia coringa (o da estrelinha no calendário) abre o bloco: é o tom do dia,
   // não mais um item da fila — por isso vem ANTES de tudo, e sem ☑.
   const coringas = coringasDoDia(cal.data, hoje);
-  // Compras com data limite HOJE (Life › Compras) entram como item do dia, com ☐:
+  // Compras com data limite HOJE — ou que já venceu sem ser comprada (vem com a
+  // etiqueta "atrasada · dd/mm") — entram como item do dia, com ☐:
   // marcar aqui é o mesmo ✓ de comprado da lista. Comprada hoje continua à vista
   // riscada (igual tarefa feita); tocar no nome abre a lista dela.
   const nav = useNav();
   const hojeK = ymd(hoje);
   const comprasHoje = (life.compras?.itens || [])
-    .filter(i => i.dataLimite === hojeK && (!i.comprado || i.compradoEm === hojeK))
-    .sort((a, b) => (a.comprado ? 1 : 0) - (b.comprado ? 1 : 0));
+    .filter(i => i.dataLimite && i.dataLimite <= hojeK && (!i.comprado || i.compradoEm === hojeK))
+    .sort((a, b) => ((a.comprado ? 1 : 0) - (b.comprado ? 1 : 0)) || a.dataLimite.localeCompare(b.dataLimite));
   // Dia vazio: fica só o cabeçalho com o +, pra dar pra adicionar mesmo assim.
   return (
     <div style={{ marginBottom: 24 }}>
@@ -455,6 +456,7 @@ function HojeAgenda() {
         <div key={'compra-' + i.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #f0f0f0' }}>
           <span onClick={() => life.toggleComprado(i.id)} title={i.comprado ? 'comprado — toque pra desmarcar' : 'marcar como comprado'} style={{ fontSize: 18, color: i.comprado ? '#54c08a' : '#ccc', cursor: 'pointer', flexShrink: 0 }}>{i.comprado ? '☑' : '☐'}</span>
           <span onClick={() => nav.goCompras(i.listaId)} title="abrir a lista de compras" style={{ flex: 1, fontSize: 14, color: '#333', textDecoration: i.comprado ? 'line-through' : 'none', opacity: i.comprado ? 0.5 : 1, cursor: 'pointer' }}>{i.titulo}</span>
+          {i.dataLimite < hojeK && !i.comprado && <span style={{ fontSize: 10.5, fontWeight: 700, color: '#c0392b', background: '#c0392b14', borderRadius: 20, padding: '2px 8px', flexShrink: 0 }}>atrasada · {i.dataLimite.slice(8, 10)}/{i.dataLimite.slice(5, 7)}</span>}
           <span style={{ fontSize: 11.5, color: '#ff8a3d', fontWeight: 700, flexShrink: 0 }}>comprar</span>
         </div>
       ))}
