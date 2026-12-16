@@ -310,9 +310,10 @@ function Antecipacao() {
     .filter(Boolean)
     .sort((a, b) => a.dias - b.dias);
   const proxProva = nearest((cal.data.exercicios || []).filter(x => x.subtipo === 'corrida_prova'), x => x.data);
-  // compras com prazo nos próximos 7 dias (mais urgentes primeiro)
+  // compras com prazo nos próximos 7 dias (mais urgentes primeiro). As de HOJE
+  // não entram aqui: vão pro bloco "hoje", com ☐ pra marcar (pedido dela, dez/2026).
   const comprasPrazo = (life.compras?.itens || [])
-    .filter(i => !i.comprado && i.dataLimite && i.dataLimite >= tk && dias(i.dataLimite) <= 7)
+    .filter(i => !i.comprado && i.dataLimite && i.dataLimite > tk && dias(i.dataLimite) <= 7)
     .sort((a, b) => a.dataLimite.localeCompare(b.dataLimite))
     .slice(0, 5);
   // culturais acabando em até 8 dias (mais próximos do fim primeiro)
@@ -414,6 +415,14 @@ function HojeAgenda() {
   // Dia coringa (o da estrelinha no calendário) abre o bloco: é o tom do dia,
   // não mais um item da fila — por isso vem ANTES de tudo, e sem ☑.
   const coringas = coringasDoDia(cal.data, hoje);
+  // Compras com data limite HOJE (Life › Compras) entram como item do dia, com ☐:
+  // marcar aqui é o mesmo ✓ de comprado da lista. Comprada hoje continua à vista
+  // riscada (igual tarefa feita); tocar no nome abre a lista dela.
+  const nav = useNav();
+  const hojeK = ymd(hoje);
+  const comprasHoje = (life.compras?.itens || [])
+    .filter(i => i.dataLimite === hojeK && (!i.comprado || i.compradoEm === hojeK))
+    .sort((a, b) => (a.comprado ? 1 : 0) - (b.comprado ? 1 : 0));
   // Dia vazio: fica só o cabeçalho com o +, pra dar pra adicionar mesmo assim.
   return (
     <div style={{ marginBottom: 24 }}>
@@ -421,7 +430,7 @@ function HojeAgenda() {
         <p style={{ fontSize: 11, color: '#aaa', letterSpacing: '1px', textTransform: 'uppercase', margin: 0 }}>hoje</p>
         <button onClick={() => setNovo(true)} title="adicionar tarefa ou evento hoje" aria-label="adicionar tarefa ou evento hoje" style={{ width: 28, height: 28, borderRadius: 8, border: '1px solid #e2e2e2', background: '#fff', color: '#888', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 0 }}>+</button>
       </div>
-      {!items.length && !coringas.length && <p style={{ fontSize: 13, color: '#bbb', fontStyle: 'italic', margin: '0 0 4px' }}>nada marcado pra hoje</p>}
+      {!items.length && !coringas.length && !comprasHoje.length && <p style={{ fontSize: 13, color: '#bbb', fontStyle: 'italic', margin: '0 0 4px' }}>nada marcado pra hoje</p>}
       {coringas.map(n => (
         <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #f0f0f0' }}>
           <span style={{ fontSize: 13, lineHeight: 1, color: CORINGA_COR, flexShrink: 0, width: 9, textAlign: 'center' }}>★</span>
@@ -440,6 +449,13 @@ function HojeAgenda() {
           {it._tipo === 'plano' && <span style={{ fontSize: 11.5, color: PLANO_COR, fontWeight: 700, flexShrink: 0 }}>{it._planoNome}</span>}
           {it.trabalho && <span style={trabTag}>trabalho</span>}
           {it.horaInicio && <span style={{ fontSize: 12, color: '#999' }}>{it.horaInicio}</span>}
+        </div>
+      ))}
+      {comprasHoje.map(i => (
+        <div key={'compra-' + i.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #f0f0f0' }}>
+          <span onClick={() => life.toggleComprado(i.id)} title={i.comprado ? 'comprado — toque pra desmarcar' : 'marcar como comprado'} style={{ fontSize: 18, color: i.comprado ? '#54c08a' : '#ccc', cursor: 'pointer', flexShrink: 0 }}>{i.comprado ? '☑' : '☐'}</span>
+          <span onClick={() => nav.goCompras(i.listaId)} title="abrir a lista de compras" style={{ flex: 1, fontSize: 14, color: '#333', textDecoration: i.comprado ? 'line-through' : 'none', opacity: i.comprado ? 0.5 : 1, cursor: 'pointer' }}>{i.titulo}</span>
+          <span style={{ fontSize: 11.5, color: '#ff8a3d', fontWeight: 700, flexShrink: 0 }}>comprar</span>
         </div>
       ))}
       {editing && <AddSheet editing={editing} onClose={() => setEditing(null)} />}
